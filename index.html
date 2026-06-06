@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Manhattan Voronoi</title>
+        <link rel="shortcut icon" type="image/png" href="img/icon.png" />
+        <style>
+            body {
+                padding: 0;
+                margin: 0;
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="voronoiCanvas"></canvas>
+        <script src="voronoi.js" type="text/javascript"></script>
+        <script type="text/javascript">
+            const displaySettings = new DisplaySettings()
+                .setCanvasId('voronoiCanvas')
+                .setGridColor('#ccc')
+                .setCanvasHeight(window.innerHeight)
+                .setCanvasWidth(window.innerWidth);
+            const simulationSettings = new SimulationSettings()
+                .setSeedCount(20)
+                .setGridSize(10)
+                .setEnvironmentHeight(displaySettings.canvasHeight)
+                .setEnvironmentWidth(displaySettings.canvasWidth);
+
+            const voronoiSimulation = new VoronoiSimulation(displaySettings, simulationSettings);
+            voronoiSimulation.start();
+
+            /**
+             * When a user finishes resizing the screen (after a timeout), change the simulation width and height as well as the display settings width and height.
+             * 
+             * Writing this has made me realize its very unfortunate that the simulation is thinking in the display grid size and not an abstract smaller space.
+             * This is an improvement to be made.
+             */
+            var resizeOver;
+            window.addEventListener("resize", function() {
+                clearTimeout(resizeOver);
+                resizeOver = setTimeout(function() {
+                    voronoiSimulation.updateDisplaySettings(displaySettings
+                        .setCanvasHeight(window.innerHeight)
+                        .setCanvasWidth(window.innerWidth)
+                    )
+                    voronoiSimulation.updateSimulationSettings(simulationSettings
+                        .setEnvironmentHeight(displaySettings.canvasHeight)
+                        .setEnvironmentWidth(displaySettings.canvasWidth)
+                    )
+                    voronoiSimulation.reset();
+                }, 100);
+            });
+
+            /**
+             * When the user clicks the screen on a desktop device, start a new simulation.
+             */
+            window.addEventListener("click", function() {
+                voronoiSimulation.reset();
+            });
+
+            /**
+             * When the user touches the screen on a mobile device, start a new simulation.
+             */
+            window.addEventListener("touchstart", function() {
+                voronoiSimulation.reset();
+            })
+        </script>
+    </body>
+</html>
